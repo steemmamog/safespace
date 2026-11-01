@@ -1,4 +1,4 @@
-// Creates the folder structure for the 16 backend modules, once.
+// Creates the folder structure for the 17 backend modules, once.
 //
 // Run it from the top safespace folder:
 //   node scripts/create-module-folders.ts
@@ -163,6 +163,14 @@ const modules: ModuleSpec[] = [
     job: 'Groups to join, people worth following, and browsing by topic. Owns no tables.',
     owns: [],
     folders: ['http-endpoints', 'business-rules', 'tests'],
+  },
+    {
+    name: 'notifications',
+    level: '6',
+    mayImport: 'every module on levels 0 to 5 (not feed, search, explore, or any level 7 module)',
+    job: 'In-app notifications: listens to events from other modules, keeps the list for each person, and removes old entries.',
+    owns: ['Notification'],
+    folders: [...standard, 'scheduled-jobs'],
   },
   {
     name: 'safety',
