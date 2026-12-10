@@ -6,9 +6,11 @@ The shared kit: configuration, database connections, logging, rate limits, file 
 
 **May import:** nothing else in the app
 
+**Database role:** app_rw
+
 ## Tables it owns
 
-- Job locks
+- job_lock
 
 ## Folders
 

@@ -4,7 +4,9 @@ Builds the three-lane home feed. Owns no tables.
 
 **Level:** 6
 
-**May import:** every module on levels 0 to 5 (not search, explore, or any level 7 module)
+**May import:** every module on levels 0 to 5 (not search, explore, notifications, or any level 7 module)
+
+**Database role:** app_rw (read only)
 
 ## Tables it owns
 

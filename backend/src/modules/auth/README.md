@@ -6,10 +6,12 @@ Verifies Clerk tokens, runs the age check and the ban checks. The only code that
 
 **May import:** platform only. Only the authentication guard and the level 7 modules may import auth
 
+**Database role:** identity_rw
+
 ## Tables it owns
 
-- Account
-- BannedIdentity
+- account
+- banned_identity
 
 ## Folders
 

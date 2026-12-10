@@ -1,14 +1,16 @@
 # Safety
 
-Reports and admin actions.
+Reports and admin actions, and the clearing of expired report snapshots.
 
 **Level:** 7
 
 **May import:** everything below, plus auth (not the other level 7 modules)
 
+**Database role:** orchestrator_rw
+
 ## Tables it owns
 
-- Report
+- report
 - platform_role
 
 ## Folders

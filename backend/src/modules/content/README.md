@@ -6,14 +6,17 @@ What people write and react to: posts, comments, reactions and hashtags.
 
 **May import:** every module on levels 0 to 4 (not messaging)
 
+**Database role:** app_rw
+
 ## Tables it owns
 
-- Post
-- PostImage
-- Hashtag
-- PostHashtag
-- Comment
-- Reaction
+- post
+- post_media
+- hashtag
+- post_hashtag
+- comment
+- comment_reaction
+- reaction
 
 ## Folders
 

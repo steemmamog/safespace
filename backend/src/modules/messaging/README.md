@@ -1,17 +1,20 @@
 # Messaging
 
-Chats, message requests and the live connection.
+Chats, community rooms, message requests and the live connection.
 
 **Level:** 5
 
 **May import:** every module on levels 0 to 4 (not content)
 
+**Database role:** app_rw (its scheduled jobs run as orchestrator_rw)
+
 ## Tables it owns
 
-- Conversation
-- ConversationParticipant
-- Message
-- MessageRequest
+- conversation
+- conversation_participant
+- message
+- message_reaction
+- message_request
 
 ## Folders
 

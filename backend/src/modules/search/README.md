@@ -1,10 +1,12 @@
 # Search
 
-Search across groups, profiles, hashtags and posts. Owns no tables.
+Search across communities, profiles, hashtags and posts. Owns no tables.
 
 **Level:** 6
 
-**May import:** every module on levels 0 to 5 (not feed, explore, or any level 7 module)
+**May import:** every module on levels 0 to 5 (not feed, explore, notifications, or any level 7 module)
+
+**Database role:** app_rw (read only)
 
 ## Tables it owns
 

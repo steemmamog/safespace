@@ -6,9 +6,11 @@ In-app notifications: listens to events from other modules, keeps the list for e
 
 **May import:** every module on levels 0 to 5 (not feed, search, explore, or any level 7 module)
 
+**Database role:** app_rw (its scheduled jobs run as orchestrator_rw)
+
 ## Tables it owns
 
-- Notification
+- notification
 
 ## Folders
 

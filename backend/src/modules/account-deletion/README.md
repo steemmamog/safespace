@@ -1,10 +1,12 @@
 # Account Deletion
 
-The purge, and the 3-day cleanup of unfinished signups. Owns no tables.
+The purge, the 3-day cleanup of unfinished signups, and the removal of expired under-18 bans. Owns no tables.
 
 **Level:** 7
 
 **May import:** everything below, plus auth (not the other level 7 modules)
+
+**Database role:** orchestrator_rw
 
 ## Tables it owns
 

@@ -28,3 +28,18 @@ GRANT CONNECT ON DATABASE :"DBNAME" TO identity_rw, app_rw, orchestrator_rw;
 
 -- The orchestrator can do everything both other roles can.
 GRANT identity_rw, app_rw TO orchestrator_rw;
+ALTER ROLE app_rw SET statement_timeout = '10s';
+ALTER ROLE app_rw SET lock_timeout = '5s';
+ALTER ROLE app_rw SET idle_in_transaction_session_timeout = '30s';
+ALTER ROLE app_rw CONNECTION LIMIT 50;
+
+ALTER ROLE identity_rw SET statement_timeout = '10s';
+ALTER ROLE identity_rw SET lock_timeout = '5s';
+ALTER ROLE identity_rw SET idle_in_transaction_session_timeout = '30s';
+ALTER ROLE identity_rw CONNECTION LIMIT 20;
+
+-- The orchestrators run the purge and cleanup jobs in chunks.
+ALTER ROLE orchestrator_rw SET statement_timeout = '2min';
+ALTER ROLE orchestrator_rw SET lock_timeout = '10s';
+ALTER ROLE orchestrator_rw SET idle_in_transaction_session_timeout = '1min';
+ALTER ROLE orchestrator_rw CONNECTION LIMIT 10;

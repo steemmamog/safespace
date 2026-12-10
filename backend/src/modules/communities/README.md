@@ -1,18 +1,20 @@
 # Communities
 
-Groups, roles, invites and join requests.
+Communities, roles, invites and join requests.
 
 **Level:** 4
 
 **May import:** platform, audit, topics, profiles, social-graph
 
+**Database role:** app_rw
+
 ## Tables it owns
 
-- Group
-- GroupMember
-- GroupInvite
-- JoinRequest
-- GroupTopic
+- community
+- community_topic
+- community_member
+- community_invite
+- join_request
 
 ## Folders
 

@@ -1,0 +1,14 @@
+# role             test file
+orchestrator_rw    database/tests/v006.sql
+orchestrator_rw    database/tests/v007.sql
+orchestrator_rw    database/tests/v008.sql
+safespace_owner    database/tests/v008_owner.sql
+orchestrator_rw    database/tests/v009.sql
+safespace_owner    database/tests/v009_owner.sql
+orchestrator_rw    database/tests/v010.sql
+app_rw             database/tests/v010_privileges.sql
+orchestrator_rw    database/tests/v010_orch.sql
+app_rw             database/tests/v011.sql
+orchestrator_rw    database/tests/v011_orch.sql
+app_rw             database/tests/v012.sql
+app_rw             database/tests/v013.sql

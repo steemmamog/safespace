@@ -6,9 +6,11 @@ The append-only record of admin and moderator actions.
 
 **May import:** platform
 
+**Database role:** app_rw
+
 ## Tables it owns
 
-- AuditEvent
+- audit_event
 
 ## Folders
 

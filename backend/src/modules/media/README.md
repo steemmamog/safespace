@@ -6,6 +6,8 @@ Image upload, stripping and re-encoding, signed URLs, and queued file deletion.
 
 **May import:** platform
 
+**Database role:** app_rw
+
 ## Tables it owns
 
 - pending_upload

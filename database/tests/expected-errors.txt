@@ -1,0 +1,13 @@
+v006 26
+v007 27
+v008 23
+v008_owner 3
+v009 9
+v009_owner 2
+v010 27
+v010_privileges 7
+v010_orch 1
+v011 6
+v011_orch 0
+v012 0
+v013 3

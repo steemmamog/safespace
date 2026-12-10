@@ -6,11 +6,13 @@ Relationships between profiles: follows, blocks and mutes.
 
 **May import:** platform, profiles
 
+**Database role:** app_rw
+
 ## Tables it owns
 
-- Follow
-- Block
-- Mute
+- follow
+- block
+- mute
 
 ## Folders
 

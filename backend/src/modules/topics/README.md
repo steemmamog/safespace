@@ -6,9 +6,11 @@ The fixed topic list.
 
 **May import:** platform
 
+**Database role:** app_rw (read only: the topic list is seeded by a migration)
+
 ## Tables it owns
 
-- Topic
+- topic
 
 ## Folders
 
