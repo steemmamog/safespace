@@ -45,6 +45,8 @@ jobs:
           OWNER_DB_PASSWORD=ci_owner
           IDENTITY_DB_PASSWORD=ci_identity
           APP_DB_PASSWORD=ci_app
+          CLERK_SECRET_KEY=sk_test_placeholder
+          IDENTITY_HASH_KEY=Y2ktb25seS1rZXktY2ktb25seS1rZXktY2ktb25seSE=
           ORCHESTRATOR_DB_PASSWORD=ci_orchestrator
           ENV
 
