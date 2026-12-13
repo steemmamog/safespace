@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+import { validateEnv } from './modules/platform/configuration/configuration.js';
+import { PlatformModule } from './modules/platform/public-interface/index.js';
 
 @Module({
-  imports: [],
-  controllers: [],
-  providers: [],
+  imports: [ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }), PlatformModule],
 })
 export class AppModule {}
