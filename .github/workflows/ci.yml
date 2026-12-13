@@ -1,0 +1,73 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: safespace_dev
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-retries 10
+    # Throwaway passwords: this database exists only for the length of the run.
+    env:
+      PG_OWNER_PASSWORD: ci_owner
+      PG_APP_PASSWORD: ci_app
+      PG_ORCHESTRATOR_PASSWORD: ci_orchestrator
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install Flyway
+        run: |
+          curl -fsSL https://download.red-gate.com/maven/release/com/redgate/flyway/flyway-commandline/13.13.0/flyway-commandline-13.13.0-linux-x64.tar.gz | tar -xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flyway-13.13.0" >> "$GITHUB_PATH"
+
+      - name: Write backend/.env
+        run: |
+          cat > backend/.env <<ENV
+          PORT=4000
+          DATABASE_HOST=localhost
+          DATABASE_PORT=5432
+          DATABASE_NAME=safespace_dev
+          POSTGRES_ADMIN_USER=postgres
+          OWNER_DB_PASSWORD=ci_owner
+          IDENTITY_DB_PASSWORD=ci_identity
+          APP_DB_PASSWORD=ci_app
+          ORCHESTRATOR_DB_PASSWORD=ci_orchestrator
+          ENV
+
+      - name: Create database roles
+        run: node scripts/create-local-database.ts
+        env:
+          PGPASSWORD: postgres
+
+      - name: Database tests
+        run: bash scripts/run-db-tests.sh
+
+      - name: Show test output on failure
+        if: failure()
+        run: tail -n 30 database/tests/.out/*.txt || true
+
+      - name: Build backend
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Health check
+        working-directory: backend
+        run: |
+          npm start &
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors http://localhost:4000/health

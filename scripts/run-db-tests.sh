@@ -12,7 +12,7 @@
 # or the script asks for each one once at the start (typing is hidden).
 # LOCAL DEVELOPMENT ONLY: it drops the identity and app schemas.
 
-PSQL=psql.exe
+PSQL="$(command -v psql.exe || command -v psql)"
 HOST=localhost
 DB=safespace_dev
 OUT=database/tests/.out
