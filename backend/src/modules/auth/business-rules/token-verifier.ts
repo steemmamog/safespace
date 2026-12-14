@@ -20,10 +20,11 @@ export class TokenVerifier {
   // Returns the Clerk user id, or refuses the request.
   async verify(token: string): Promise<string> {
     try {
-      const claims = await verifyToken(token, {
-        secretKey: this.secretKey,
-        authorizedParties: this.authorizedParties,
-      });
+      const claims = await verifyToken(token, { secretKey: this.secretKey });
+      // Browser tokens name their website in azp. Phone app tokens have none.
+      if (claims.azp && !this.authorizedParties.includes(claims.azp)) {
+        throw new Error(`Token from an unknown website: ${claims.azp}`);
+      }
       return claims.sub;
     } catch (error) {
       this.logger.warn(error instanceof Error ? error.message : String(error));
