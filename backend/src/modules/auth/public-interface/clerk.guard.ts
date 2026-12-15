@@ -13,6 +13,9 @@ export interface AuthenticatedRequest {
   auth?: { clerkUserId: string; account: Account | null };
 }
 
+// Real Clerk tokens are far shorter than this.
+const MAX_TOKEN_LENGTH = 8192;
+
 // Proves who is signed in. `account` is null until onboarding creates one.
 @Injectable()
 export class ClerkGuard implements CanActivate {
@@ -24,8 +27,9 @@ export class ClerkGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
-    if (scheme !== 'Bearer' || !token) {
+    const parts = request.headers.authorization?.split(' ') ?? [];
+    const [scheme, token] = parts;
+    if (parts.length !== 2 || scheme !== 'Bearer' || !token || token.length > MAX_TOKEN_LENGTH) {
       throw new UnauthorizedException();
     }
     const clerkUserId = await this.verifier.verify(token);
