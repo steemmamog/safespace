@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 import { Database } from '../../platform/public-interface/index.js';
+import { lockNicknames } from '../database-access/nickname-lock.js';
 import { ProfileQueries, type OnboardingState } from '../database-access/profile-queries.js';
 
 // Methods that take a `client` run inside the caller's transaction.
@@ -20,9 +21,10 @@ export class ProfileRegistration {
   }
 
   setFirstNickname(profileId: string, nickname: string): Promise<boolean> {
-    return this.database.asPerson(profileId, (client) =>
-      this.queries.setFirstNickname(client, profileId, nickname),
-    );
+    return this.database.asPerson(profileId, async (client) => {
+      await lockNicknames(client, [nickname]);
+      return this.queries.setFirstNickname(client, profileId, nickname);
+    });
   }
 
   lockState(client: PoolClient, profileId: string): Promise<OnboardingState | null> {
