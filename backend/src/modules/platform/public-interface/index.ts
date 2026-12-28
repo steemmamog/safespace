@@ -7,3 +7,5 @@ export { runInTransaction } from '../database-connections/transaction.js';
 export type { AppConfig } from '../configuration/configuration.js';
 export { isUniqueViolation } from '../errors/database-errors.js';
 export { withTimeout } from '../errors/with-timeout.js';
+export { isReservedNickname } from '../reserved-nicknames/reserved-nicknames.js';
+export { nicknameHasContactInfo } from '../contact-info-check/contact-info.js';
