@@ -15,6 +15,11 @@ export class TopicQueries {
     return result.rows;
   }
 
+  async slugsById(client: PoolClient): Promise<Map<number, string>> {
+    const result = await client.query<{ id: number; slug: string }>("SELECT id, slug FROM app.topic");
+    return new Map(result.rows.map((row) => [row.id, row.slug]));
+  }
+
   async activeIds(client: PoolClient, slugs: string[]): Promise<number[]> {
     const result = await client.query<{ id: number }>(
       'SELECT id FROM app.topic WHERE is_active AND slug = ANY($1::text[])',

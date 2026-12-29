@@ -14,6 +14,10 @@ export class TopicCatalog {
     return this.database.asNobody((client) => this.queries.listActive(client));
   }
 
+  slugsById(client: PoolClient): Promise<Map<number, string>> {
+    return this.queries.slugsById(client);
+  }
+
   activeIds(client: PoolClient, slugs: string[]): Promise<number[]> {
     return this.queries.activeIds(client, slugs);
   }
