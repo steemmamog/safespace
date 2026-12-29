@@ -4,6 +4,7 @@ import { validateEnv } from './modules/platform/configuration/configuration.js';
 import { PlatformModule } from './modules/platform/public-interface/index.js';
 import { AuthModule } from './modules/auth/public-interface/index.js';
 import { OnboardingModule } from './modules/onboarding/onboarding.module.js';
+import { SocialGraphModule } from './modules/social-graph/social-graph.module.js';
 
 @Module({
   imports: [
@@ -11,6 +12,7 @@ import { OnboardingModule } from './modules/onboarding/onboarding.module.js';
     PlatformModule,
     AuthModule,
     OnboardingModule,
+    SocialGraphModule,
   ],
 })
 export class AppModule {}
