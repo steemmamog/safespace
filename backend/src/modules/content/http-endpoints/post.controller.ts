@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Req, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { ClerkGuard, type AuthenticatedRequest } from '../../auth/public-interface/index.js';
 import { PostService } from '../business-rules/post-service.js';
 
@@ -20,6 +20,11 @@ export class PostController {
 
   @Get('posts/:id')
   get(@Req() r: AuthenticatedRequest, @Param('id') id: string) { return this.service.get(authOf(r), id); }
+
+  @Patch('posts/:id')
+  edit(@Req() r: AuthenticatedRequest, @Param('id') id: string, @Body() body: unknown) {
+    return this.service.edit(authOf(r), id, body);
+  }
 
   @Delete('posts/:id') @HttpCode(204)
   delete(@Req() r: AuthenticatedRequest, @Param('id') id: string) { return this.service.delete(authOf(r), id); }

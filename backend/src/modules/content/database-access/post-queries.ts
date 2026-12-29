@@ -11,11 +11,12 @@ export interface PostRow {
   isQuote: boolean;
   quotedId: string | null;
   archived: boolean;
+  editedAt?: Date | null;
 }
 
 const COLUMNS = `p.id, p.public_id AS "publicId", p.author_id AS "authorId",
   p.created_at AS "createdAt", p.topic_id AS "topicId", p.body, p.is_quote AS "isQuote",
-  p.quoted_post_id AS "quotedId", p.archived_at IS NOT NULL AS archived`;
+  p.quoted_post_id AS "quotedId", p.archived_at IS NOT NULL AS archived, p.edited_at AS "editedAt"`;
 // Platform posts only, for now. Row-level security decides which of them I can see.
 const SELECT = `SELECT ${COLUMNS} FROM app.post p WHERE p.community_id IS NULL`;
 const NEWEST = 'ORDER BY p.created_at DESC, p.id DESC LIMIT 50';
@@ -96,6 +97,14 @@ export class PostQueries {
           AND quoted_post_id = (SELECT id FROM app.post WHERE public_id = $2)`,
       [me, publicId],
     );
+  }
+
+  async edit(client: PoolClient, me: string, publicId: string, body: string): Promise<boolean> {
+    const result = await client.query(
+      "UPDATE app.post SET body = $3 WHERE author_id = $1 AND public_id = $2 AND body <> ''",
+      [me, publicId, body],
+    );
+    return result.rowCount === 1;
   }
 
   async delete(client: PoolClient, me: string, publicId: string): Promise<boolean> {

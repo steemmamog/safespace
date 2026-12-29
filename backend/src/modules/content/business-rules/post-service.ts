@@ -7,6 +7,9 @@ import { GraphLookup } from '../../social-graph/public-interface/index.js';
 import { TopicCatalog } from '../../topics/public-interface/index.js';
 import { PostQueries, type PostRow } from '../database-access/post-queries.js';
 import { parseText, parseTopic } from './post-input.js';
+import { CommentQueries } from '../database-access/comment-queries.js';
+import { editWindow } from './edit-window.js';
+import { threadIdOf } from './present-posts.js';
 import { presentPosts } from './present-posts.js';
 
 type Auth = NonNullable<AuthenticatedRequest['auth']>;
@@ -24,10 +27,11 @@ export class PostService {
     private readonly directory: ProfileDirectory,
     private readonly graph: GraphLookup,
     private readonly topics: TopicCatalog,
+    private readonly comments: CommentQueries,
   ) {}
 
   // Every action: signed in, finished signing up, one transaction.
-  private run<T>(auth: Auth, work: (client: PoolClient, me: string) => Promise<T>): Promise<T> {
+  run<T>(auth: Auth, work: (client: PoolClient, me: string) => Promise<T>): Promise<T> {
     if (!auth.account || auth.account.status !== 1) throw new ForbiddenException();
     const me = auth.account.profileId;
     return this.database.asPerson(me, async (client) => {
@@ -43,21 +47,41 @@ export class PostService {
     const originals = await this.queries.byIds(client, quotedIds);
     const authorIds = [...new Set([...rows, ...originals].map((row) => row.authorId))];
     const authors = await this.directory.byIds(client, authorIds);
+    const blocked = await this.graph.blockedWith(client, me);
     return presentPosts(rows, {
+      commentCounts: await this.comments.counts(client, rows.map(threadIdOf), blocked),
       me,
-      hidden: new Set(await this.graph.blockedWith(client, me)),
+      hidden: new Set(blocked),
       authors: new Map(authors.map((author) => [author.id, author])),
       originals: new Map(originals.map((row) => [row.id, row])),
       topics: await this.topics.slugsById(client),
     });
   }
 
-  private async one(client: PoolClient, me: string, publicId: string) {
+  async one(client: PoolClient, me: string, publicId: string) {
     checkId(publicId);
     const row = await this.queries.byPublicId(client, publicId);
     const [post] = row ? await this.present(client, me, [row]) : [];
     if (!row || !post) throw new NotFoundException();
     return { row, post };
+  }
+
+  // A plain repost shares the original's comment thread.
+  async threadOf(client: PoolClient, me: string, publicId: string): Promise<PostRow> {
+    const { row } = await this.one(client, me, publicId);
+    if (threadIdOf(row) === row.id) return row;
+    const [original] = await this.queries.byIds(client, [row.quotedId!]);
+    if (!original) throw new NotFoundException();
+    return original;
+  }
+
+  edit(auth: Auth, publicId: string, body: unknown) {
+    checkId(publicId);
+    const text = parseText(body, true);
+    return this.run(auth, async (client, me) => {
+      if (!(await this.queries.edit(client, me, publicId, text))) throw new NotFoundException();
+      return (await this.one(client, me, publicId)).post;
+    }).catch(editWindow);
   }
 
   create(auth: Auth, body: unknown) {

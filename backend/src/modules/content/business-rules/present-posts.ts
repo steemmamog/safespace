@@ -7,6 +7,12 @@ export interface PresentContext {
   authors: Map<string, PublicProfile>;
   originals: Map<string, PostRow>;
   topics: Map<number, string>;
+  commentCounts?: Map<string, number>;
+}
+
+// Which post a row's comments belong to.
+export function threadIdOf(row: PostRow): string {
+  return row.isQuote && !row.body && row.quotedId ? row.quotedId : row.id;
 }
 
 export function presentPosts(rows: PostRow[], context: PresentContext) {
@@ -21,7 +27,7 @@ export function presentPosts(rows: PostRow[], context: PresentContext) {
     const quotedAuthor = quoted && authorOf(quoted);
     const original =
       quoted && quotedAuthor
-        ? { id: quoted.publicId, author: quotedAuthor, body: quoted.body, createdAt: quoted.createdAt }
+        ? { id: quoted.publicId, author: quotedAuthor, body: quoted.body, createdAt: quoted.createdAt, editedAt: quoted.editedAt ?? null }
         : null; // shown as "post unavailable"
     // A plain repost with nothing to show is left out.
     if (row.isQuote && !row.body && !original) return [];
@@ -31,6 +37,8 @@ export function presentPosts(rows: PostRow[], context: PresentContext) {
       body: row.body,
       topic: context.topics.get(row.topicId) ?? null,
       createdAt: row.createdAt,
+      editedAt: row.editedAt ?? null,
+      commentCount: context.commentCounts?.get(threadIdOf(row)) ?? 0,
       isMine: row.authorId === context.me,
       archived: row.archived,
       isRepost: row.isQuote,
