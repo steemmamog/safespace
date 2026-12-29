@@ -14,3 +14,5 @@ app_rw             database/tests/v012.sql
 app_rw             database/tests/v013.sql
 
 app_rw             database/tests/v014.sql
+
+app_rw             database/tests/v015.sql

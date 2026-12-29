@@ -29,8 +29,8 @@ INSERT INTO app.post (author_id, visibility, topic_id, body, is_quote, quoted_po
 SELECT count(*) AS visible FROM app.saved_post;
 
 SELECT set_config('app.profile_id', :'a_id', false) AS actor \gset
--- fails: text cannot be edited
-UPDATE app.post SET body = 'edited' WHERE id = :p_id;
+-- fails: permission denied (only the database sets edited_at)
+UPDATE app.post SET edited_at = NULL WHERE id = :p_id;
 -- expect UPDATE 1
 UPDATE app.post SET archived_at = now() WHERE id = :p_id;
 -- expect 1: the author still sees it

@@ -46,7 +46,7 @@ SELECT count(*) AS visible FROM app.comment;
 -- expect DELETE 0: an outsider cannot see, so cannot delete, comments on a members-only post
 SELECT set_config('app.profile_id', :'o_id', false) AS actor_set \gset
 DELETE FROM app.comment WHERE post_id = :p2_id;
--- expect UPDATE 0: comments are never edited
+-- expect UPDATE 1: a can edit only their own comment
 SELECT set_config('app.profile_id', :'a_id', false) AS actor_set \gset
 UPDATE app.comment SET body = 'edited';
 -- expect DELETE 1: the author of the post removes a reply to it

@@ -65,9 +65,8 @@ DELETE FROM app.post WHERE id = :p4_id;
 -- expect DELETE 1: the owner moderates, even for a member who left
 SELECT set_config('app.profile_id', :'a_id', false) AS actor_set \gset
 DELETE FROM app.post WHERE id = :p4_id;
--- expect UPDATE 0: posts are never edited
--- Since V014 this fails with "permission denied": only archived_at may be updated.
-UPDATE app.post SET body = 'edited' WHERE id = :p1_id;
+-- fails: permission denied (only the database sets edited_at)
+UPDATE app.post SET edited_at = NULL WHERE id = :p1_id;
 
 -- MESSAGES
 INSERT INTO app.conversation (participant_low_id, participant_high_id, type)
