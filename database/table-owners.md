@@ -27,6 +27,7 @@ onboarding), `app_rw` (every other module). Migrations and the topic seed run as
 | app.post_media | content | a trigger queues the file key in `object_deletion_queue` | cascade from post |
 | app.hashtag | content | topic mappings changed by admin tooling as `orchestrator_rw` | kept |
 | app.post_hashtag | content | none | cascade from post |
+| app.saved_post | content | none | deleted |
 | app.comment | content | none | deleted |
 | app.comment_reaction | content | none | deleted |
 | app.reaction | content | none | deleted |

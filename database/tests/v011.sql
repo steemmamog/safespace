@@ -66,6 +66,7 @@ DELETE FROM app.post WHERE id = :p4_id;
 SELECT set_config('app.profile_id', :'a_id', false) AS actor_set \gset
 DELETE FROM app.post WHERE id = :p4_id;
 -- expect UPDATE 0: posts are never edited
+-- Since V014 this fails with "permission denied": only archived_at may be updated.
 UPDATE app.post SET body = 'edited' WHERE id = :p1_id;
 
 -- MESSAGES
