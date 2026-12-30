@@ -25,6 +25,14 @@ export class DirectoryQueries {
     return result.rows[0] ?? null;
   }
 
+  async topicIds(client: PoolClient, id: string): Promise<number[]> {
+    const result = await client.query<{ id: number }>(
+      'SELECT topic_id AS id FROM app.user_topic WHERE profile_id = $1',
+      [id],
+    );
+    return result.rows.map((row) => row.id);
+  }
+
   async byIds(client: PoolClient, ids: string[]): Promise<PublicProfile[]> {
     const result = await client.query<PublicProfile>(
       `${SELECT} AND id = ANY($1::bigint[]) ORDER BY array_position($1::bigint[], id)`,

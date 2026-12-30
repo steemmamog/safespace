@@ -13,6 +13,14 @@ export class GraphLookup {
     return result.rows.map((row) => row.id);
   }
 
+  async following(client: PoolClient, me: string): Promise<string[]> {
+    const result = await client.query<{ id: string }>(
+      'SELECT followed_id AS id FROM app.follow WHERE follower_id = $1',
+      [me],
+    );
+    return result.rows.map((row) => row.id);
+  }
+
   async mutedBy(client: PoolClient, me: string): Promise<string[]> {
     const result = await client.query<{ id: string }>(
       'SELECT muted_id AS id FROM app.mute WHERE muter_id = $1',

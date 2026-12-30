@@ -59,6 +59,22 @@ export class CommentQueries {
     return row?.id && !row.hidden ? { id: row.id, depth: row.depth } : null;
   }
 
+  // The internal id, only if I may see this comment and everything above it.
+  async visibleId(client: PoolClient, publicId: string, blocked: string[]): Promise<string | null> {
+    const result = await client.query<{ id: string }>(
+      `WITH RECURSIVE up AS (
+         SELECT id, parent_id, author_id, post_id FROM app.comment WHERE public_id = $1
+         UNION ALL
+         SELECT c.id, c.parent_id, c.author_id, c.post_id FROM app.comment c JOIN up ON c.id = up.parent_id
+       )
+       SELECT max(up.id) AS id FROM up
+         JOIN app.post p ON p.id = up.post_id AND p.community_id IS NULL
+       HAVING NOT bool_or(up.author_id = ANY($2::bigint[]) OR p.author_id = ANY($2::bigint[]))`,
+      [publicId, blocked],
+    );
+    return result.rows[0]?.id ?? null;
+  }
+
   async insert(client: PoolClient, me: string, postId: string, parentId: string | null, body: string) {
     const result = await client.query<{ publicId: string }>(
       `INSERT INTO app.comment (post_id, author_id, parent_id, body)

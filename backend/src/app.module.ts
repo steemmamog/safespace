@@ -6,6 +6,7 @@ import { AuthModule } from './modules/auth/public-interface/index.js';
 import { OnboardingModule } from './modules/onboarding/onboarding.module.js';
 import { ContentModule } from './modules/content/content.module.js';
 import { SocialGraphModule } from './modules/social-graph/social-graph.module.js';
+import { FeedModule } from './modules/feed/feed.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { SocialGraphModule } from './modules/social-graph/social-graph.module.js
     OnboardingModule,
     ContentModule,
     SocialGraphModule,
+    FeedModule,
   ],
 })
 export class AppModule {}

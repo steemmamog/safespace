@@ -8,6 +8,7 @@ import { TopicCatalog } from '../../topics/public-interface/index.js';
 import { PostQueries, type PostRow } from '../database-access/post-queries.js';
 import { parseText, parseTopic } from './post-input.js';
 import { CommentQueries } from '../database-access/comment-queries.js';
+import { ReactionQueries } from '../database-access/reaction-queries.js';
 import { editWindow } from './edit-window.js';
 import { threadIdOf } from './present-posts.js';
 import { presentPosts } from './present-posts.js';
@@ -28,6 +29,7 @@ export class PostService {
     private readonly graph: GraphLookup,
     private readonly topics: TopicCatalog,
     private readonly comments: CommentQueries,
+    private readonly reactions: ReactionQueries,
   ) {}
 
   // Every action: signed in, finished signing up, one transaction.
@@ -42,14 +44,21 @@ export class PostService {
     });
   }
 
-  private async present(client: PoolClient, me: string, rows: PostRow[]) {
+  async present(client: PoolClient, me: string, rows: PostRow[]) {
     const quotedIds = rows.flatMap((row) => (row.quotedId ? [row.quotedId] : []));
     const originals = await this.queries.byIds(client, quotedIds);
     const authorIds = [...new Set([...rows, ...originals].map((row) => row.authorId))];
     const authors = await this.directory.byIds(client, authorIds);
     const blocked = await this.graph.blockedWith(client, me);
+    // Counts are fetched only for threads I wrote.
+    const originalsById = new Map(originals.map((row) => [row.id, row]));
+    const ownThreads = rows
+      .filter((row) => (row.isQuote && !row.body ? originalsById.get(row.quotedId!) : row)?.authorId === me)
+      .map(threadIdOf);
     return presentPosts(rows, {
       commentCounts: await this.comments.counts(client, rows.map(threadIdOf), blocked),
+      myReactions: await this.reactions.mine(client, 'post', rows.map(threadIdOf), me),
+      reactionCounts: await this.reactions.counts(client, 'post', ownThreads, blocked),
       me,
       hidden: new Set(blocked),
       authors: new Map(authors.map((author) => [author.id, author])),

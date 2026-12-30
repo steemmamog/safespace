@@ -4,6 +4,7 @@ import type { AuthenticatedRequest } from '../../auth/public-interface/index.js'
 import { ProfileDirectory } from '../../profiles/public-interface/index.js';
 import { GraphLookup } from '../../social-graph/public-interface/index.js';
 import { CommentQueries } from '../database-access/comment-queries.js';
+import { ReactionQueries } from '../database-access/reaction-queries.js';
 import { parseComment } from './comment-input.js';
 import { editWindow } from './edit-window.js';
 import { PostService } from './post-service.js';
@@ -23,6 +24,7 @@ export class CommentService {
     private readonly queries: CommentQueries,
     private readonly directory: ProfileDirectory,
     private readonly graph: GraphLookup,
+    private readonly reactions: ReactionQueries,
   ) {}
 
   list(auth: Auth, postPublicId: string) {
@@ -66,7 +68,11 @@ export class CommentService {
 
   private async present(client: PoolClient, me: string, postPublicId: string) {
     const post = await this.posts.threadOf(client, me, postPublicId);
-    const rows = await this.queries.list(client, post.id, await this.graph.blockedWith(client, me));
+    const blocked = await this.graph.blockedWith(client, me);
+    const rows = await this.queries.list(client, post.id, blocked);
+    const mine = await this.reactions.mine(client, 'comment', rows.map((row) => row.id), me);
+    const own = rows.filter((row) => row.authorId === me).map((row) => row.id);
+    const counts = await this.reactions.counts(client, 'comment', own, blocked);
     const authors = new Map(
       (await this.directory.byIds(client, [...new Set(rows.map((row) => row.authorId))]))
         .map((author) => [author.id, author]),
@@ -88,6 +94,8 @@ export class CommentService {
         isMine,
         canEdit: isMine && Date.now() - row.createdAt.getTime() < EDIT_MS,
         canDelete: isMine || post.authorId === me,
+        myReaction: mine.get(row.id) ?? null,
+        reactions: counts.get(row.id),
       };
     });
   }

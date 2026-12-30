@@ -1,5 +1,6 @@
 import type { PublicProfile } from '../../profiles/public-interface/index.js';
 import type { PostRow } from '../database-access/post-queries.js';
+import type { ReactionCounts } from './reaction-input.js';
 
 export interface PresentContext {
   me: string;
@@ -8,6 +9,8 @@ export interface PresentContext {
   originals: Map<string, PostRow>;
   topics: Map<number, string>;
   commentCounts?: Map<string, number>;
+  myReactions?: Map<string, string>;
+  reactionCounts?: Map<string, ReactionCounts>; // only my own threads
 }
 
 // Which post a row's comments belong to.
@@ -39,6 +42,8 @@ export function presentPosts(rows: PostRow[], context: PresentContext) {
       createdAt: row.createdAt,
       editedAt: row.editedAt ?? null,
       commentCount: context.commentCounts?.get(threadIdOf(row)) ?? 0,
+      myReaction: context.myReactions?.get(threadIdOf(row)) ?? null,
+      reactions: context.reactionCounts?.get(threadIdOf(row)),
       isMine: row.authorId === context.me,
       archived: row.archived,
       isRepost: row.isQuote,
