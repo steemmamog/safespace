@@ -1,6 +1,7 @@
 import { useAuth, useClerk } from '@clerk/expo';
 import { useHostedAuth } from '@clerk/expo/hosted-auth';
 import Constants from 'expo-constants';
+import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { Button, Text, View } from 'react-native';
 
@@ -16,7 +17,10 @@ export default function Home() {
 
   async function signIn() {
     try {
-      await startHostedAuth();
+      const { createdSessionId, authSessionResult } = await startHostedAuth({
+        redirectUrl: Linking.createURL('callback'),
+      });
+      if (!createdSessionId) setMessage(`Not signed in: ${authSessionResult?.type ?? 'not ready'}`);
     } catch (error) {
       setMessage(String(error));
     }
@@ -37,7 +41,6 @@ export default function Home() {
 
   return (
     <View style={{ flex: 1, justifyContent: 'center', gap: 16, padding: 24 }}>
-      <Text style={{ fontSize: 28, fontWeight: 'bold', textAlign: 'center' }}>safespace</Text>
       {isSignedIn ? (
         <>
           <Button title="Check my account" onPress={checkAccount} />
